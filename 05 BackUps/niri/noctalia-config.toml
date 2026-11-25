@@ -341,13 +341,13 @@ screen_time_colorize_icons = true
     colorize_icons = true
 
 [theme]
-builtin = "Gruvbox"
-community_palette = "Oxocarbon"
+builtin = "Noctalia"
+community_palette = "Osaka jade"
 custom_palette = "AdwaitaDark"
 mode = "dark"
 pure_black_dark = true
 shell_mode = "dark"
-source = "wallpaper"
+source = "community"
 wallpaper_scheme = "m3-content"
 
     [theme.templates]
@@ -355,14 +355,20 @@ wallpaper_scheme = "m3-content"
     enable_community_templates = false
 
 [wallpaper]
-fill_mode = "stretch"
+directory = "/home/orr/Pictures/Wallpappers"
+directory_dark = "/home/orr/Pictures/Wallpappers"
+directory_light = "/home/orr/Pictures/Wallpappers"
+fill_mode = "fit"
 transition_on_startup = true
 
     [wallpaper.default]
-    path = "/usr/share/noctalia/assets/noctalia-wallpaper.png"
+    path = "/home/orr/Pictures/Wallpappers/image-from-rawpixel-id-5957568-original.jpg"
 
     [wallpaper.last]
-    path = "/usr/share/noctalia/assets/noctalia-wallpaper.png"
+    path = "/home/orr/Pictures/Wallpappers/image-from-rawpixel-id-5957568-original.jpg"
+
+    [wallpaper.monitors.DP-3]
+    path = "/home/orr/Pictures/Wallpappers/image-from-rawpixel-id-5957568-original.jpg"
 
 [weather]
 refresh_minutes = 60

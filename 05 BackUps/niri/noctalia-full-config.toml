@@ -817,13 +817,13 @@ swap_pct_activity_threshold = 20.0
 swap_pct_critical_threshold = 80.0
 
 [theme]
-builtin = "Gruvbox"
-community_palette = "Oxocarbon"
+builtin = "Noctalia"
+community_palette = "Osaka jade"
 custom_palette = "AdwaitaDark"
 mode = "dark"
 pure_black_dark = true
 shell_mode = "dark"
-source = "wallpaper"
+source = "community"
 sync_color_scheme = true
 terminal_colors = "palette"
 wallpaper_scheme = "m3-content"
@@ -835,13 +835,13 @@ wallpaper_scheme = "m3-content"
     enable_community_templates = false
 
 [wallpaper]
-directory = ""
-directory_dark = ""
-directory_light = ""
+directory = "/home/orr/Pictures/Wallpappers"
+directory_dark = "/home/orr/Pictures/Wallpappers"
+directory_light = "/home/orr/Pictures/Wallpappers"
 edge_smoothness = 0.30000001192092896
 enabled = true
 fill_color = ""
-fill_mode = "stretch"
+fill_mode = "fit"
 per_monitor_directories = false
 sync_transitions = true
 transition = [ "fade", "wipe", "disc", "stripes", "zoom", "honeycomb", "vortex", "pixel", "diamond", "golden", "melt", "crt" ]
