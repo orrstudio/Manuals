@@ -220,6 +220,7 @@
 <a id="photo"></a>
 # 📷 PHOTO [↑](#menu)
 
+- [Lap](https://github.com/julyx10/lap "Private Local Photo Manager")
 - [gThumb](https://pingvinus.ru/program/gthumb "Программа просмотра изображений для рабочего стола GNOME")
 - [digiKam](https://www.digikam.org/download) - Управления цифровыми фотографиями. Импорт, управление, редактирование, обмен фотографиями и необработанными файлами.
 - [darktable](https://www.darktable.org/ "Приложение для обработки фотографий")
