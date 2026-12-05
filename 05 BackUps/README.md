@@ -7,6 +7,10 @@
 | Папка | Описание |
 |-------|----------|
 | `nightTab/` | Бэкапы конфигурации расширения nightTab (JSON-файлы) |
+| `niri/` | Резервная копия настроек niri |
+| `OpenCode/` | Резервная копия настроек и памяти OpenCode |
+| `Picts/` | Обои рабочего стола и логотип |
+| `Tampermonkey/` | Резервная копия скриптов Tampermonkey |
 | `ZenBrowser/` | Бэкапы и файлы восстановления ZenBrowser |
-| `Tampermonkey-2026-10-28.zip` | Резервная копия скриптов Tampermonkey |
+| `.bashrc` | Бэкап .bashrc |
 
