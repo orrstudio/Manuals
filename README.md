@@ -12,7 +12,17 @@
 | `🔒 04 PRIVAT/` | Приватные проекты, скрипты, ORACLE-серверы, аутсорсинг |
 | `💾 05 BackUps/` | Резервные копии конфигураций (браузеры, расширения) |
 
-
+Ноутбук: HP ZBook 15 (Omarchy Linux)
+Компонент	Характеристика
+Процессор	Intel Core i9-9880H @ 2.30 GHz (8 ядер / 16 потоков)
+Оперативная память	62 ГБ DDR4 (свободно ~56 ГБ)
+Видеокарта	NVIDIA Quadro RTX 3000 Mobile / Max-Q (TU106GLM)
+VRAM	6 ГБ
+Драйвер NVIDIA	620.73.04
+Диск 1	931,5 ГБ NVMe (Kingston SA2000M81000G)
+Диск 2	476,9 ГБ NVMe (KIOXIA KXG60ZNV512G)
+Swap	8 ГБ zram
+ОС	Omarchy (Arch-based), ядро 7.3.6-11-omarchy, x86_64
 
 ## 📜 Лицензия
 
