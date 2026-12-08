@@ -1,6 +1,0 @@
-nirimod-git
-opencode-bin
-pinentry-rofi
-yay
-yay-debug
-zen-browser-bin
