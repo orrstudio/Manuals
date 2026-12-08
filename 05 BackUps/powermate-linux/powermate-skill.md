@@ -1,53 +1,6 @@
-# omarchy-templates-powermate
+# omarchy-powermate
 
-Восстановление шаблонов Omarchy из бэкапа и установка драйвера Griffin PowerMate на Arch Linux (Wayland + PipeWire).
-
-## 1. Шаблоны Omarchy (~/Templates / ~/.templates)
-
-###_SRC (бэкап со старого компьютера):_
-```
-/home/orr/GitHub/Manuals/05 BackUps/omarchy/Templates/
-```
-Содержит: `File`, `File.md`, `File.sh`, `File.txt`, `OfficeExcel.ods`, `OfficeWord.odt`.
-
-### Назначение
-Эти файлы попадают в контекстное меню файловых менеджеров (Наутилус и др.) в пункте «Создать новый документ». Окружение находится их через `XDG_TEMPLATES_DIR`.
-
-### Шаги
-
-1. Создать папку шаблонов (скрытую, с точкой):
-   ```bash
-   mkdir -p ~/.templates
-   ```
-
-2. Скопировать все файлы из бэкапа:
-   ```bash
-   cp -rv "/home/orr/GitHub/Manuals/05 BackUps/omarchy/Templates/." ~/.templates/
-   ```
-
-3. Прописать путь в XDG-конфиге:
-   ```bash
-   # в ~/.config/user-dirs.dirs
-   XDG_TEMPLATES_DIR="$HOME/.templates"
-   ```
-
-4. Применить:
-   ```bash
-   xdg-user-dirs-update
-   ```
-
-5. Проверить:
-   ```bash
-   xdg-user-dir TEMPLATES
-   # должно вывести: /home/orr/.templates
-   ```
-
-6. Если Наутилус не видит шаблоны — перезапустить его:
-   ```bash
-   nautilus -q && nautilus &
-   ```
-
-> Важно: папка должна называться именно `.templates` (скрытая, с точкой), а не `Templates`.
+Установка драйвера Griffin PowerMate на Arch Linux (Wayland + PipeWire).
 
 ## 2. Установка Griffin PowerMate на Arch Linux
 
@@ -186,3 +139,84 @@ systemctl --user status powermate.service
 | `Permission denied` | Пользователь не в группе `input` или нет прав на `/dev/input/event*`. Выполните `pkexec usermod -aG input orr` и перелогиньтесь, либо `pkexec chmod a+rw /dev/input/eventXX`. |
 | `udevadm: Failed to connect to udev via varlink` | Ограничение Wayland. Правило применится после перезагрузки или повторного подключения устройства. |
 | Powermate не запускается после перезагрузки | Убедитесь, что `systemctl --user enable powermate.service` выполнен и сервис в `default.target`. |
+| Powermate падает с SIGSEGV при подключении устройства | Баг в бинарнике `powermate` (stripped, нет символов): NULL deref по смещению `0x30` в коде `powermate+0x31e4`, вызываемом из PulseAudio main loop (`pa_mainloop_iterate`). Два экземпляра демона падают одновременно при появлении `/dev/input/powermate`. Не баг Omarchy. |
+
+---
+
+## 3. Диагностика краша powermate (SIGSEGV)
+
+**Событие:** Tue 2026-12-08 11:51:23 +04, PID 2348 (и PID 1316 в ту же секунду), binary `/home/orr/.local/bin/powermate`.
+
+**Механизм (доказано):**
+- `coredumpctl info 2348`: `Signal: 11 (SEGV)`, `si_code: SEGV_MAPERR`, `Command Line: powermate -d`
+- Kernel log: `segfault at 30 ip ...48 8b 76 30...` — инструкция `mov rsi,[rsi+0x30]`, `error 4` (чтение, страница не presenti)
+- Crash-кадр: `powermate+0x31e4` (собственный код binary, stripped — символов нет)
+- Стек вызова: `pa_mainloop_iterate → pa_mainloop_dispatch → libpulsecommon → libpulse → powermate+0x31e4`
+
+**Триггер (из журнала):**
+- `11:51:22` — `powermate[1316]`: `Attempting to open /dev/input/powermate` → `Error: No such file or directory`
+- В ту же секунду `pkexec` выполнил `ln -sf /dev/input/event18 /dev/input/powermate`
+- `11:51:23` — оба экземпляра (PID 1316 и 2348) падают по одной и той же инструкции в одном смещении бинарника
+
+**Вывод:** powermate не обрабатывает появление/изменение устройства `/dev/input/powermate` на лету — при появлении симлинка строит объект устройства с нулевым указателем и падает при доступе к полю по смещению `0x30`. Это баг самого powermate, не Omarchy. Жаловаться в Omarchy не стоит.
+
+**Данные:** пользовательских данных не потеряно, `powermate.service` перезапускается systemd selbst.
+
+---
+
+## 4. Надёжный `/dev/input/powermate` после перезагрузки
+
+**Проблема:** udev-правило с `ENV{ID_USB_DRIVER}=="powermate"` не срабатывает при загрузке — переменная проставляется ядром **после** того, как udev уже обработал событие `add` устройства. Симлинк `/dev/input/powermate` не создаётся, демон в цикле `Error: No such file or directory`.
+
+**Номера `eventXX` нестабильны** между перезагрузками (event17, event18 и т.д.), поэтому жёсткий symlink на `/dev/input/event18` не надёжен.
+
+**Решение (работает):**
+
+1. Системный сервис `/etc/systemd/system/powermate-symlink.service` (`Type=simple`, `Restart=always`) — в цикле каждые 5 секунд проверяет и восстанавливает симлинк из стабильного пути `by-id`:
+
+   ```ini
+   [Unit]
+   Description=Persistent /dev/input/powermate symlink
+   After=systemd-udev-settle.service
+
+   [Service]
+   Type=simple
+   ExecStart=/bin/sh -c 'while true; do [ -e /dev/input/powermate ] || ln -sf /dev/input/by-id/usb-Griffin_Technology__Inc._Griffin_PowerMate-event-if00 /dev/input/powermate; sleep 5; done'
+   Restart=always
+   RestartSec=5
+
+   [Install]
+   WantedBy=default.target
+   ```
+
+   ```bash
+   pkexec systemctl enable powermate-symlink.service
+   pkexec systemctl start powermate-symlink.service
+   ```
+
+2. Пользовательский сервис `~/.config/systemd/user/powermate.service` — без `ExecStartPre` (он не нужен, т.к. symlink держит системный сервис):
+
+   ```ini
+   [Unit]
+   Description=Griffin PowerMate daemon
+   After=graphical-session.target pipewire.service
+
+   [Service]
+   Type=simple
+   ExecStart=/home/orr/.local/bin/powermate
+   Restart=on-failure
+   RestartSec=5
+
+   [Install]
+   WantedBy=default.target
+   ```
+
+   ```bash
+   systemctl --user daemon-reload
+   systemctl --user enable powermate.service
+   systemctl --user start powermate.service
+   ```
+
+3. Не использовать `/etc/modules-load.d/powermate.conf` — не решает проблему порядка загрузки udev vs модуля ядра.
+
+**Проверено:** после применения `powermate.service` — `active (running)`, `/dev/input/powermate` существует, ошибок `No such file or directory` нет. Необходимо подтвердить после следующей перезагрузки.

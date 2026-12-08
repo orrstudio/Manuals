@@ -49,6 +49,8 @@
     "omachy-make-game",
     "omachy-make-plugin",
     "omachy-make-theme",
+    "omarchy-templates",
+    "omarchy-powermate",
     "superwhisper"
   ]
 }
