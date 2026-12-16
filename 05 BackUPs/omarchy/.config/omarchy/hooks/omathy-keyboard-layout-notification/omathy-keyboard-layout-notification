@@ -1,0 +1,79 @@
+#!/bin/bash
+
+# omathy:summary=Голосовые уведомления о смене раскладки клавиатуры
+# omathy:hidden=true
+
+set -uo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+declare -A LAYOUT_SOUND
+declare -A LAYOUT_TEXT
+declare -A LAYOUT_FULL
+LAYOUT_SOUND[us]="$SCRIPT_DIR/EN.mp3"
+LAYOUT_TEXT[us]="US"
+LAYOUT_FULL[us]="English"
+LAYOUT_SOUND[ru]="$SCRIPT_DIR/RU.mp3"
+LAYOUT_TEXT[ru]="RU"
+LAYOUT_FULL[ru]="Russian"
+LAYOUT_SOUND[az]="$SCRIPT_DIR/AZ.mp3"
+LAYOUT_TEXT[az]="AZ"
+LAYOUT_FULL[az]="Azerbaijani"
+
+play_sound() {
+  local file="$1"
+  if [[ -f "$file" ]] && command -v pw-play >/dev/null 2>&1; then
+    pw-play "$file" >/dev/null 2>&1 &
+  fi
+}
+
+notify() {
+  local title="$1" body="$2" icon="$3"
+  if command -v omarchy-notification-send >/dev/null 2>&1; then
+    omarchy-notification-send -g "󰌌" -u normal -i "$icon" -t 5000 "$title" "$body" >/dev/null 2>&1 &
+  fi
+}
+
+get_current_code() {
+  local line
+  line=$(hyprctl devices 2>/dev/null | grep "active keymap:" | tail -1 | sed 's/.*active keymap: //' | tr -d '\n')
+  case "$line" in
+    *"English (US)"*) echo "us" ;;
+    *"Russian"*) echo "ru" ;;
+    *"Azerbaijani"*|*"Azerbaijan"*) echo "az" ;;
+    *) echo "us" ;;
+  esac
+}
+
+LAST_LAYOUT_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/omathy/omathy-keyboard-layout-notification.state"
+mkdir -p "$(dirname "$LAST_LAYOUT_FILE")"
+
+current_code=$(get_current_code)
+[[ -z "$current_code" ]] && current_code="us"
+echo "$current_code" > "$LAST_LAYOUT_FILE"
+
+while true; do
+  sleep 1
+  new_code=$(get_current_code)
+
+  if [[ -n "$new_code" && "$new_code" != "$current_code" ]]; then
+    current_code="$new_code"
+
+    case "$current_code" in
+      us)
+        play_sound "${LAYOUT_SOUND[us]}"
+        notify "English" "US" keyboard
+        ;;
+      ru)
+        play_sound "${LAYOUT_SOUND[ru]}"
+        notify "Russian" "RU" keyboard
+        ;;
+      az)
+        play_sound "${LAYOUT_SOUND[az]}"
+        notify "Azerbaijani" "AZ" keyboard
+        ;;
+    esac
+  fi
+
+  echo "$current_code" > "$LAST_LAYOUT_FILE"
+done

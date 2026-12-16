@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.orrstudio.hairline-cpu",
+  "name": "Hairline CPU",
+  "version": "1.1.0",
+  "author": "OrrStudio",
+  "description": "CPU load and temperature readout for the bar. Reads /proc/stat and hwmon directly; no polling scripts.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Hairline CPU",
+    "description": "CPU load and temperature with gauge",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "interval": 2000
+    },
+    "schema": [
+      {
+        "key": "interval",
+        "type": "integer",
+        "label": "Refresh interval (ms)",
+        "min": 500,
+        "max": 10000,
+        "step": 500,
+        "defaultValue": 2000
+      },
+      {
+        "key": "warnCpu",
+        "type": "integer",
+        "label": "CPU warning (%)",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "defaultValue": 70
+      },
+      {
+        "key": "critCpu",
+        "type": "integer",
+        "label": "CPU critical (%)",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "defaultValue": 90
+      }
+    ]
+  },
+  "license": "MIT"
+}

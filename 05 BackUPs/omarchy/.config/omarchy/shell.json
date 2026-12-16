@@ -1,0 +1,118 @@
+{
+  "bar": {
+    "background": "opaque",
+    "layout": {
+      "center": [
+        {
+          "format": "ddd d MMM HH:mm",
+          "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "omarchy.clock",
+          "verticalFormat": "HH\n—\nmm"
+        },
+        {
+          "id": "omarchy.system-update"
+        }
+      ],
+      "centerBegin": [
+        {
+          "id": "omarchy.indicators"
+        },
+        {
+          "id": "omarchy.tray"
+        }
+      ],
+      "centerEnd": [],
+      "columnSpacing": 0,
+      "left": [
+        {
+          "id": "omarchy.menu"
+        },
+        {
+          "id": "omarchy.workspaces"
+        }
+      ],
+      "right": [
+        {
+          "id": "io.github.orrstudio.hairline-net"
+        },
+        {
+          "id": "io.github.orrstudio.hairline-cpu"
+        },
+        {
+          "id": "io.github.orrstudio.hairline-gpu"
+        },
+        {
+          "id": "io.github.orrstudio.hairline-ram"
+        },
+        {
+          "id": "io.github.orrstudio.keyboard-layout"
+        },
+        {
+          "id": "omarchy.power"
+        }
+      ],
+      "tray": [
+        {
+          "id": "omarchy.weather"
+        },
+        {
+          "id": "omarchy.monitor"
+        },
+        {
+          "id": "omarchy.bluetooth"
+        },
+        {
+          "id": "kayra.autostart"
+        },
+        {
+          "id": "io.github.fross100.omaplug"
+        },
+        {
+          "id": "superwhisper.panel"
+        },
+        {
+          "id": "omarchy.audio"
+        },
+        {
+          "id": "omarchy.network"
+        },
+        {
+          "id": "omarchy.mv7plus"
+        },
+        {
+          "id": "omarchy.camera"
+        }
+      ]
+    },
+    "position": "top"
+  },
+  "disabledPlugins": [
+    "omarchy.dev-gallery",
+    "omarchy.emojis"
+  ],
+  "dock": {
+    "background": "auto",
+    "pinned": [
+      "Herdr",
+      "org.gnome.Nautilus",
+      "helium",
+      "qtpass",
+      "org.gnome.gedit",
+      "io.github.shiftey.Desktop",
+      "omacalc",
+      "localsend",
+      "WhatsApp",
+      "Telegram",
+      "net.jami.Jami",
+      "ESMAÜL HÜSNA",
+      "omarchy-agent"
+    ],
+    "position": "bottom"
+  },
+  "idle": {
+    "lock": 300,
+    "screensaver": 150
+  },
+  "plugins": [],
+  "version": 1
+}

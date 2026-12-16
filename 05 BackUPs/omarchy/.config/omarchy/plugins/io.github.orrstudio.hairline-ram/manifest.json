@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.orrstudio.hairline-ram",
+  "name": "Hairline RAM",
+  "version": "1.1.0",
+  "author": "OrrStudio",
+  "description": "Memory load readout for the bar. Reads /proc/meminfo directly; no polling scripts.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Hairline RAM",
+    "description": "Memory load with gauge",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "interval": 2000
+    },
+    "schema": [
+      {
+        "key": "interval",
+        "type": "integer",
+        "label": "Refresh interval (ms)",
+        "min": 500,
+        "max": 10000,
+        "step": 500,
+        "defaultValue": 2000
+      },
+      {
+        "key": "warnMem",
+        "type": "integer",
+        "label": "RAM warning (%)",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "defaultValue": 70
+      },
+      {
+        "key": "critMem",
+        "type": "integer",
+        "label": "RAM critical (%)",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "defaultValue": 90
+      },
+      {
+        "key": "warnSwap",
+        "type": "integer",
+        "label": "Swap warning (%)",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "defaultValue": 70
+      },
+      {
+        "key": "critSwap",
+        "type": "integer",
+        "label": "Swap critical (%)",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "defaultValue": 90
+      }
+    ]
+  },
+  "license": "MIT"
+}

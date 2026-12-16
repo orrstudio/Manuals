@@ -1,0 +1,16 @@
+[Unit]
+Description=Omathy Shutdown Relay Control
+DefaultDependencies=no
+Before=shutdown.target
+After=NetworkManager.service
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/true
+ExecStop=/usr/bin/curl -X POST -H "Content-Type: application/json" -d '{"event":"full_battery","percentage":100}' --max-time 5 "http://192.168.10.20:8123/api/webhook/-ofUDDWp6KMwJRsjwMlO2d02-" >/dev/null 2>&1
+TimeoutStopSec=10
+
+[Install]
+WantedBy=shutdown.target

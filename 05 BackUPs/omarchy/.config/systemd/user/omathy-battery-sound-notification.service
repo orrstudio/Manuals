@@ -1,0 +1,12 @@
+[Unit]
+Description=Omathy Battery Sound Notifications (every 10%)
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/home/orr/.config/omarchy/hooks/omathy-battery-sound-notification/omathy-battery-sound-notification
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

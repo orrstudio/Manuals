@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.orrstudio.hairline-net",
+  "name": "Hairline Network",
+  "version": "1.1.0",
+  "author": "OrrStudio",
+  "description": "Network download/upload speed readout for the bar. Reads /sys/class/net/*/statistics directly; no polling scripts.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Hairline Network",
+    "description": "Network download/upload speed with gauges",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "interval": 2000
+    },
+    "schema": [
+      {
+        "key": "interval",
+        "type": "integer",
+        "label": "Refresh interval (ms)",
+        "min": 500,
+        "max": 10000,
+        "step": 500,
+        "defaultValue": 2000
+      }
+    ]
+  },
+  "license": "MIT"
+}

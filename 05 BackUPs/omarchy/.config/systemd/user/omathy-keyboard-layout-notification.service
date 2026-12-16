@@ -1,0 +1,12 @@
+[Unit]
+Description=Omathy Keyboard Layout Sound Notifications
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStartPre=/bin/sleep 10
+ExecStart=/home/orr/.config/omarchy/hooks/omathy-keyboard-layout-notification/omathy-keyboard-layout-notification
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=default.target

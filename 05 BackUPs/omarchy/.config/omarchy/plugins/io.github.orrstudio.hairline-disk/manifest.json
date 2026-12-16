@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.orrstudio.hairline-disk",
+  "name": "Hairline Disk",
+  "version": "1.1.0",
+  "author": "OrrStudio",
+  "description": "SSD temperature readout for the bar. Reads hwmon thermal sensors directly; no polling scripts.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Hairline Disk",
+    "description": "SSD temperature with gauges",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "interval": 2000
+    },
+    "schema": [
+      {
+        "key": "interval",
+        "type": "integer",
+        "label": "Refresh interval (ms)",
+        "min": 500,
+        "max": 10000,
+        "step": 500,
+        "defaultValue": 2000
+      },
+      {
+        "key": "warnTemp",
+        "type": "integer",
+        "label": "Warning temperature (°C)",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "defaultValue": 50
+      },
+      {
+        "key": "critTemp",
+        "type": "integer",
+        "label": "Critical temperature (°C)",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "defaultValue": 70
+      }
+    ]
+  },
+  "license": "MIT"
+}
