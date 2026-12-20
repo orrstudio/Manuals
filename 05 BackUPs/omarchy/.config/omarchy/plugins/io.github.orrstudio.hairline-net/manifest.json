@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "io.github.orrstudio.hairline-net",
-  "name": "Hairline Network",
+  "name": "Network",
   "version": "1.1.0",
   "author": "OrrStudio",
   "description": "Network download/upload speed readout for the bar. Reads /sys/class/net/*/statistics directly; no polling scripts.",
@@ -12,7 +12,7 @@
     "barWidget": "BarWidget.qml"
   },
   "barWidget": {
-    "displayName": "Hairline Network",
+    "displayName": "Network",
     "description": "Network download/upload speed with gauges",
     "category": "System",
     "allowMultiple": false,

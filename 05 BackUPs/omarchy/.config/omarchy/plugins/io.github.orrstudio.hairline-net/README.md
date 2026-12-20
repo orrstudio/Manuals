@@ -1,4 +1,4 @@
-# Hairline Network
+# Network
 
 A quiet network download/upload speed readout for the Omarchy bar.
 

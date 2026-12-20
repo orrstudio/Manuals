@@ -25,12 +25,12 @@ BarWidget {
     return (n / (1024 * 1024 * 1024)).toFixed(2) + "G"
   }
 
-  implicitWidth: line.implicitWidth
+  implicitWidth: line.implicitWidth + Style.space(4)
   implicitHeight: barSize
 
   Row {
     id: line
-    spacing: 0
+    spacing: Style.space(2)
     anchors.verticalCenter: parent.verticalCenter
 
     // Download
@@ -45,14 +45,6 @@ BarWidget {
       id: netDownText
       text: formatSpeed(Sampler.netDown)
       color: Sampler.netDown <= 0 ? root.dim : Commons.Color.accent
-      font.family: root.family
-      font.pixelSize: root.size
-    }
-
-    // Один пробел между приёмом и передачей
-    Text {
-      text: " "
-      color: root.dim
       font.family: root.family
       font.pixelSize: root.size
     }

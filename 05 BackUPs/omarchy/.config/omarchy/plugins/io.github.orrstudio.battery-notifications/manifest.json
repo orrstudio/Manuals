@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.orrstudio.battery-notifications",
+  "name": "Battery Notifications",
+  "version": "1.0.0",
+  "author": "OrrStudio",
+  "description": "Отслеживает заряд батареи, проигрывает звуки и отправляет нотификации в баре Omarchy.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BatteryNotifications.qml"
+  },
+  "barWidget": {
+    "displayName": "Battery Notifications",
+    "description": "Заряд батареи, звуковые уведомления и системные нотификации.",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

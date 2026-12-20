@@ -9,12 +9,12 @@
 Правильно: только `After=graphical-session.target` (порядок запуска, без активации).
 
 Где это уже случалось:
-- `omathy-battery-sound-notification.service` — исправлен 2026-12-12.
+- `omathy-battery-notifications.service` — плагин Omarchy, активен после перезагрузки 2026-12-20.
 - `omathy-keyboard-layout-notification.service` — ошибка повторена агентом и исправлена 2026-12-13.
 
 Проверка: `grep -n "Wants=graphical-session.target" ~/.config/systemd/user/*.service` — вывод должен быть пустым.
 
-Подробности: `~/.agents/skills/omathy-keyboard-layout-notification/SKILL.md`, `~/.agents/skills/omathy-battery-sound-notification/SKILL.md`, `~/.agents/AGENTS.md`.
+Подробности: `~/.agents/skills/omathy-keyboard-layout-notification/SKILL.md`, `~/.agents/skills/omathy-battery-notifications/SKILL.md`, `~/.agents/AGENTS.md`.
 
 ## КРИТИЧНО: правило согласия пользователя (добавлено 2026-12-15)
 

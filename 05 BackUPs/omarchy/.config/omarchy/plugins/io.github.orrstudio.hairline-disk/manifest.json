@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "io.github.orrstudio.hairline-disk",
-  "name": "Hairline Disk",
+  "name": "Disk",
   "version": "1.1.0",
   "author": "OrrStudio",
   "description": "SSD temperature readout for the bar. Reads hwmon thermal sensors directly; no polling scripts.",
@@ -12,7 +12,7 @@
     "barWidget": "BarWidget.qml"
   },
   "barWidget": {
-    "displayName": "Hairline Disk",
+    "displayName": "Disk",
     "description": "SSD temperature with gauges",
     "category": "System",
     "allowMultiple": false,

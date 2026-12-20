@@ -6,16 +6,18 @@
 set -uo pipefail
 
 BATTERY="/org/freedesktop/UPower/devices/battery_BAT0"
-STATE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/omathy/omathy-battery-sound-notification.state"
+STATE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/omathy/omathy-battery-notifications.state"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-SOUND_BIP="$SCRIPT_DIR/low-battery-sound.mp3"
-SOUND_30="$SCRIPT_DIR/low_battery-30.mp3"
-SOUND_20="$SCRIPT_DIR/low_battery-20.mp3"
-SOUND_10="$SCRIPT_DIR/low-battery-say.mp3"
-SOUND_CHARGING="$SCRIPT_DIR/charging_activated.mp3"
-SOUND_FULL="$SCRIPT_DIR/battery_fully_charged.mp3"
+SOUND_BIP="$SCRIPT_DIR/sounds/low-battery-sound.mp3"
+SOUND_30="$SCRIPT_DIR/sounds/low_battery-30.mp3"
+SOUND_20="$SCRIPT_DIR/sounds/low_battery-20.mp3"
+SOUND_10="$SCRIPT_DIR/sounds/low-battery-say.mp3"
+SOUND_CHARGING="$SCRIPT_DIR/sounds/charging_activated.mp3"
+SOUND_FULL="$SCRIPT_DIR/sounds/battery_fully_charged.mp3"
+
+WEBHOOK_URL="http://192.168.10.20:8123/api/webhook/-ofUDDWp6KMwJRsjwMlO2d02-"
 
 mkdir -p "$(dirname "$STATE_FILE")"
 
@@ -37,7 +39,7 @@ send_event() {
   local event="$1"
   curl -X POST -H "Content-Type: application/json" \
     -d "{\"event\":\"$event\",\"percentage\":$pct}" \
-    "http://192.168.10.20:8123/api/webhook/-ofUDDWp6KMwJRsjwMlO2d02-" \
+    "$WEBHOOK_URL" \
     >/dev/null 2>&1 &
 }
 

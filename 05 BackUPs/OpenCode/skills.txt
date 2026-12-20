@@ -43,7 +43,7 @@ omarchy-make-theme
 omarchy-monitors-background
 omarchy-powermate
 omarchy-templates
-omathy-battery-sound-notification
+omathy-battery-notifications
 omathy-keyboard-layout-notification
 performance-optimization
 pkexec-root

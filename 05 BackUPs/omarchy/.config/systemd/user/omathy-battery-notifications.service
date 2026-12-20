@@ -1,0 +1,12 @@
+[Unit]
+Description=Battery Sound Notifications (every 30s)
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/home/orr/.config/omarchy/plugins/io.github.orrstudio.battery-notifications/battery-daemon.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

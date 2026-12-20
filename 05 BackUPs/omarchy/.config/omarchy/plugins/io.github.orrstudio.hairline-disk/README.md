@@ -1,4 +1,4 @@
-# Hairline Disk
+# Disk
 
 A quiet disk temperature readout for the Omarchy bar.
 

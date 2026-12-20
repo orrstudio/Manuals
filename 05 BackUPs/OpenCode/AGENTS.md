@@ -4,7 +4,7 @@
  - НИКОГДА не добавлять `Wants=graphical-session.target` ни в один user-сервис (`~/.config/systemd/user/*.service`).
  - Эта ошибка уже дважды ломала загрузку Omarchy: после ввода пароля от LUKS система зависала, потому что сервис активировал `graphical-session.target` раньше времени. Выглядело как проблема шифрования — но диск разблокировался нормально, загрузку ломал сервис.
  - Разрешено только `After=graphical-session.target` — это порядок запуска, а не активация.
- - Правило действует для `omathy-battery-sound-notification.service`, `omathy-keyboard-layout-notification.service` и ЛЮБЫХ новых user-сервисов.
+ - Правило действует для `omathy-battery-notifications.service`, `omathy-keyboard-layout-notification.service` и ЛЮБЫХ новых user-сервисов.
  - Перед сохранением любого user-сервиса проверять: `grep -n "Wants=graphical-session.target" ~/.config/systemd/user/*.service` — вывод должен быть пустым.
 
  # ПРАВИЛА (выполнять всегда):
@@ -96,31 +96,8 @@
  - `rclone-drime-cloud` — синхронизация и бэкап файлов через rclone с Drime Cloud. Файл: `~/.agents/skills/rclone-drime-cloud/SKILL.md`
  - `my-computer` — информация о компьютере пользователя (HP ZBook 15 G6, характеристики железа, ОС). Файл: `~/.agents/skills/my-computer/SKILL.md`
  - `keyboard-layout-decode` — расшифровка текста, набранного в неправильной раскладке клавиатуры. Файл: `~/.agents/skills/keyboard-layout-decode/SKILL.md`
- - `omathy-battery-sound-notification` — звуковые уведомления о зарядке батареи каждые 10% в Omarchy. Файл: `~/.agents/skills/omathy-battery-sound-notification/SKILL.md`
+ - `omathy-battery-notifications` — звуковые уведомления о зарядке батареи каждые 10% в Omarchy. Файл: `~/.agents/skills/omathy-battery-notifications/SKILL.md`
  - `omathy-keyboard-layout-notification` — звуковые уведомления о смене раскладки клавиатуры в Omarchy. Файл: `~/.agents/skills/omathy-keyboard-layout-notification/SKILL.md`
-
-## ИСПРАВЛЕНИЕ СЕРВИСНОГО ФАЙЛА omathy-battery-sound-notification.service
-
-В файле сервиса `~/.config/systemd/user/omathy-battery-sound-notification.service` нужно убрать строку `Wants=graphical-session.target` из секции `[Unit]`.
-
-Она вызывала проблемы при загрузке системы: после ввода пароля от шифрования система пыталась активировать `graphical-session.target` и зависала, не загружаясь дальше.
-
-**Было:**
-```ini
-[Unit]
-Description=Omathy Battery Sound Notifications (every 10%)
-After=graphical-session.target
-Wants=graphical-session.target
-```
-
-**Стало:**
-```ini
-[Unit]
-Description=Omathy Battery Sound Notifications (every 10%)
-After=graphical-session.target
-```
-
-Оставить только `After=graphical-session.target` — это говорит systemd запускать сервис после графической сессии, но не пытаться активировать её самостоятельно.
 
 ## ИСПРАВЛЕНИЕ СЕРВИСНОГО ФАЙЛА omathy-keyboard-layout-notification.service (ОБЯЗАТЕЛЬНО)
 

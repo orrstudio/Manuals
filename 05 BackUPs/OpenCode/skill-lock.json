@@ -56,8 +56,10 @@
     "rclone-drime-cloud",
     "my-computer",
     "keyboard-layout-decode",
-    "omathy-battery-sound-notification",
+    "omathy-battery-notifications",
     "omachy-templates-powermate",
-    "omathy-keyboard-layout-notification"
-  ]
+    "omathy-keyboard-layout-notification",
+    "multi-search-providers"
+  ],
+  "synced_at": "2026-12-20"
 }
