@@ -17,6 +17,7 @@ developing-genkit-python
 documentation-and-adrs
 doubt-driven-development
 find-skills
+free-llm-apis
 frontend-ui-engineering
 git-workflow-and-versioning
 google-agents-cli-adk-code
@@ -30,6 +31,7 @@ idea-refine
 incremental-implementation
 interview-me
 keyboard-layout-decode
+multi-search-providers
 my-computer
 observability-and-instrumentation
 omarchy
@@ -51,9 +53,17 @@ planning-and-task-breakdown
 rclone-drime-cloud
 security-and-hardening
 shipping-and-launch
+.skill-lock.json
 source-driven-development
 spec-driven-development
 superwhisper
 test-driven-development
+tinyfish-authenticated
+tinyfish-automation
+tinyfish-browser
+tinyfish-datasets
+tinyfish-monitor
+tinyfish-web
+tinyfish-websearch
 using-agent-skills
 writing-for-agents
