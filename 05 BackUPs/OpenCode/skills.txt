@@ -27,6 +27,7 @@ google-agents-cli-observability
 google-agents-cli-publish
 google-agents-cli-scaffold
 google-agents-cli-workflow
+gpt-6-astra
 idea-refine
 incremental-implementation
 interview-me
