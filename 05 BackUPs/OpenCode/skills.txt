@@ -54,7 +54,6 @@ planning-and-task-breakdown
 rclone-drime-cloud
 security-and-hardening
 shipping-and-launch
-.skill-lock.json
 source-driven-development
 spec-driven-development
 superwhisper

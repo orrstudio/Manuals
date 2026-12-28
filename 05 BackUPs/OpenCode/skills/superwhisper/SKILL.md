@@ -39,16 +39,20 @@ superwhisper license status
 ## Processing mode
 
 ```bash
-superwhisper models select offline        # Cohere Transcribe + S1 Mini, no internet
-superwhisper models select offline_lite   # Parakeet v3, smaller download, no internet
+superwhisper models select offline        # speech model selected by language
+superwhisper models select offline_lite   # smaller local model or Parakeet v3
 superwhisper models select cloud          # needs internet; works on the free tier
 ```
 
 An offline mode needs its models downloaded first. Check `models show`: each entry
 has a `download.state` (`installed`, `missing`, `downloading`, `paused`).
 
-- Offline needs `cohere-transcription`, `cleanup`, `vocabulary` and `voice-detection`.
-- Offline Lite needs `transcription`, `vocabulary` and `voice-detection`.
+- Offline uses `cohere-transcription` (Cohere Transcribe 2) and `cleanup`
+  (S1 Mini) for 14 languages, about 1.9 GB with the shared models.
+- Offline Lite uses `cohere-transcription-nano` (Cohere Transcribe 2 Nano)
+  for those languages, about 0.5 GB with the shared models.
+- The other 16 offline languages route to `transcription` (Parakeet v3) in
+  both modes. Every offline route uses `vocabulary` and `voice-detection`.
 
 ```bash
 superwhisper models download cohere-transcription   # also pause | cancel | verify | remove
@@ -63,6 +67,18 @@ Downloads are large (Offline is about 2.2 GB). Say so before starting one.
 superwhisper general set language '"en"'      # values are JSON
 superwhisper general set tone '"casual"'      # casual | semi-casual | balanced | semi-formal | formal
 ```
+
+Style decides what cleanup does with the words: `message` (the default, with the
+tone above), `voice` (typed as spoken) or `custom` (rewritten by the user's own
+instructions, Cloud only; the offline modes write it as `message`).
+
+```bash
+superwhisper general set linux.writingStyle '"custom"'
+printf '%s' 'Write short bullet points.' | jq -Rs . | superwhisper general set linux.customInstructions --stdin   # up to 2,000 characters; null resets
+```
+
+Custom without instructions writes as `message`. Change saved instructions only
+when the user asks: setting them replaces the whole text.
 
 Language ids are codes such as `auto`, `en`, `en-GB`, `fr`, `de`, `ja`. Each mode
 supports its own list:
@@ -85,11 +101,20 @@ superwhisper general set linux.autoUnloadModels true         # unload offline mo
 superwhisper general set voiceModelActiveDelay 300           # …after this many seconds
 superwhisper general set linux.historyEnabled true
 superwhisper general set linux.saveRecordingAudio false      # keep text, drop audio (failed dictations keep theirs)
-superwhisper general set linux.realtimePreview true
+superwhisper general set realtimeOutput true                 # true | false
+superwhisper general set linux.realtimeInline false          # restore the floating Realtime HUD
 superwhisper general set recordingPreservationPeriod 2592000 # seconds; 0 keeps history forever
 superwhisper general set linux.asrBackend '"cpu"'             # auto | cpu | cuda | vulkan: where speech recognition runs
 superwhisper general set linux.vocabularyBackend '"cpu"'      # the same choices, for acoustic vocabulary
 ```
+
+Realtime shows text as you speak. Cloud supports 14 languages and requires a Pro
+license or a free word allowance with words remaining, as last read from the
+server. Cloud, Offline, and Offline Lite can compose in the focused field. Changing
+to an unsupported language turns Realtime off. See `general show` for
+`options.realtimeAvailable`, `options.realtimeAccess`, and `options.realtimeLanguages`.
+`linux.realtimeInline` defaults to `true`. Set it to `false` to use the
+floating HUD while keeping `linux.textCommit` available for final delivery.
 
 `linux.autoUnloadModels` defaults to true on a machine with less than 12 GB of
 memory, and then idle models unload after 10 minutes (600 s) unless
@@ -118,6 +143,7 @@ superwhisper audio set enableSoundEffects false
 superwhisper audio set soundEffectVolume 0.5               # 0 to 1
 superwhisper audio style mechanical                         # simple | classic | mechanical | off
 superwhisper audio set defaultPlaybackBehavior '"duck"'    # keepPlaying | pause | duck | mute | muffle
+superwhisper audio set airpodsNoiseWhileDictating anc # keep (default), anc, or transparency with Pods
 superwhisper audio set showRecordingIndicator true
 superwhisper audio set recordingIndicatorStyle '"pill"'    # pill | edgeGlow
 superwhisper audio set prepareOnRecordingStart true
@@ -126,23 +152,33 @@ superwhisper audio set keepMicrophoneReady true            # see below
 superwhisper audio preview start                           # play a cue to test the sound
 ```
 
-Silence removal (`enableSilenceRemoval`) is always on in this version. It uses
-the 3 MB `voice-detection` model, which Superwhisper downloads by itself in the
-background at first start, whatever the processing mode. Until it is there,
+Silence removal is on by default. Use
+`superwhisper audio set enableSilenceRemoval false` to bypass it. Superwhisper
+downloads the 3 MB `voice-detection` model in the background at first start.
+Until it is there,
 dictations keep their silences and `superwhisper status` shows
 `silence_removal.model` as something other than `installed` (`downloading`, or
-`missing` with the reason in `error`). Each dictation retries the download,
-until you download or remove the model yourself; then it waits for the next start.
+`missing` with the reason in `error`). Dictations that need local silence removal
+retry the download until you download or remove the model yourself.
 
 `keepMicrophoneReady` keeps the microphone awake while Superwhisper runs, so the
 first words of a dictation aren't clipped while it wakes (about half a second on
 some laptops). On Hyprland it sleeps after 10 minutes without a key press or
-dictation, and the next key wakes it. It replaces WirePlumber 0.5's suspend hook
-with Superwhisper's copy; other audio devices still sleep when idle. Changing it
-restarts WirePlumber, which interrupts audio for a moment. Unset, it is on;
-`audio show` reports it under `keepMicrophoneReady`.
+dictation, and the next key wakes it. Other audio devices still sleep when idle.
+A change to the WirePlumber configuration restarts WirePlumber and briefly
+interrupts audio. Set `true` to keep the microphone ready on either power
+source, or `false` to let it sleep. Set `null` to clear the preference and
+restore Automatic. When unset, the microphone stays ready while the laptop is
+plugged in and sleeps on battery. On desktops, it is ready by default.
+Plugging or unplugging power leaves the WirePlumber configuration in place.
+`audio show` reports readiness and power state under `keepMicrophoneReady`.
 
 ## Keyboard shortcuts
+
+Run `superwhisper paste-last` to re-paste the latest retained microphone
+dictation into the focused app. The global shortcut starts disabled. Assign
+it with `superwhisper shortcuts set paste_last Ctrl+Alt+V` and clear it with
+`superwhisper shortcuts set paste_last none`.
 
 ```bash
 superwhisper shortcuts set toggle "Alt+Space"     # press to start, press again to stop
@@ -154,29 +190,6 @@ superwhisper shortcuts reset                      # defaults
 
 A chord is modifiers joined with `+` (`Super`, `Ctrl`, `Alt`, `Shift`) and a key,
 or a single side-specific modifier such as `RightSuper`, `RightAlt` or `LeftControl`.
-
-## Pasting text in the wrong keyboard layout on Hyprland/Wayland
-
-When Superwhisper starts dictation on Hyprland/Wayland, pasted text may appear in the wrong keyboard layout (e.g. English instead of Russian), while the layout bar still shows the correct layout. This happens because Superwhisper falls back to simulating keyboard scancodes when Fcitx5 cannot accept the input (`fcitx5 commit declined (no_input_context)`).
-
-Fix: force the Wayland desktop portal paste route with an environment variable on the Superwhisper service:
-
-```ini
-# ~/.config/systemd/user/superwhisper.service.d/override.conf
-[Service]
-Environment=SW_PASTE_FORCE_ROUTE=portal
-```
-
-Then reload and restart:
-
-```bash
-systemctl --user daemon-reload
-systemctl --user restart superwhisper.service
-```
-
-This makes Superwhisper insert text through the Wayland text-input protocol instead of simulating keyboard scancodes, so the current keyboard layout is respected.
-
-Do not also set `clipboardBehaviour: "bypass"` in `~/.config/superwhisper/preferences.json` — the portal route alone is sufficient.
 
 ## Vocabulary
 

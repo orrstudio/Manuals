@@ -34,46 +34,44 @@ notify() {
   fi
 }
 
-get_current_code() {
-  local line
-  line=$(hyprctl devices 2>/dev/null | grep "active keymap:" | tail -1 | sed 's/.*active keymap: //' | tr -d '\n')
-  case "$line" in
+layout_code() {
+  case "$1" in
     *"English (US)"*) echo "us" ;;
     *"Russian"*) echo "ru" ;;
     *"Azerbaijani"*|*"Azerbaijan"*) echo "az" ;;
-    *) echo "us" ;;
   esac
+}
+
+is_typed_keyboard() {
+  local name="$1"
+  [[ ! "$name" =~ ^(hl-virtual-keyboard|power-button|sleep-button|lid-switch|video-bus)|(-wmi-hotkeys|-wireless-radio-control)(-[0-9]+)?$ ]]
 }
 
 LAST_LAYOUT_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/omathy/omathy-keyboard-layout-notification.state"
 mkdir -p "$(dirname "$LAST_LAYOUT_FILE")"
 
-current_code=$(get_current_code)
-[[ -z "$current_code" ]] && current_code="us"
-echo "$current_code" > "$LAST_LAYOUT_FILE"
+if [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+  echo "HYPRLAND_INSTANCE_SIGNATURE is not set" >&2
+  exit 1
+fi
 
-while true; do
-  sleep 1
-  new_code=$(get_current_code)
+SOCKET="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
+last=""
 
-  if [[ -n "$new_code" && "$new_code" != "$current_code" ]]; then
-    current_code="$new_code"
+socat -u "UNIX-CONNECT:$SOCKET" - | while IFS= read -r line; do
+  [[ "$line" == activelayout\>\>* ]] || continue
 
-    case "$current_code" in
-      us)
-        play_sound "${LAYOUT_SOUND[us]}"
-        notify "English" "US" keyboard
-        ;;
-      ru)
-        play_sound "${LAYOUT_SOUND[ru]}"
-        notify "Russian" "RU" keyboard
-        ;;
-      az)
-        play_sound "${LAYOUT_SOUND[az]}"
-        notify "Azerbaijani" "AZ" keyboard
-        ;;
-    esac
-  fi
+  payload="${line#activelayout>>}"
+  keyboard="${payload%%,*}"
+  layout="${payload#*,}"
 
-  echo "$current_code" > "$LAST_LAYOUT_FILE"
+  is_typed_keyboard "$keyboard" || continue
+
+  code="$(layout_code "$layout")"
+  [[ -z "$code" || "$code" == "$last" ]] && continue
+
+  last="$code"
+  echo "$code" > "$LAST_LAYOUT_FILE"
+  play_sound "${LAYOUT_SOUND[$code]}"
+  notify "${LAYOUT_FULL[$code]}" "${LAYOUT_TEXT[$code]}" keyboard
 done
