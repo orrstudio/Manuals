@@ -52,6 +52,9 @@ void exec_command(char *command) {
 
 void set_led(unsigned int val) {
   // printf("set_led(%d)\n", val);
+  if (devfd < 0) {
+    return;
+  }
   struct input_event ev;
   memset(&ev, 0, sizeof(ev));
   ev.type = EV_MSC;
@@ -92,7 +95,7 @@ pa_volume_t pa_cvolume_min_unmuted(const pa_cvolume *a) {
 }
 
 void pa_sink_info_callback(pa_context *context, const pa_sink_info *info, int eol, void *userdata) {
-  if (eol) {
+  if (eol || info == NULL) {
     return;
   }
   if (sink_index == info->index && !memcmp(&vol,&info->volume,sizeof(vol)) && info->mute == muted) {
@@ -107,6 +110,10 @@ void pa_sink_info_callback(pa_context *context, const pa_sink_info *info, int eo
 }
 
 void pa_server_info_callback(pa_context *c, const pa_server_info *info, void *userdata) {
+  // info is NULL when the operation failed (e.g. PulseAudio/PipeWire restarted)
+  if (info == NULL || info->default_sink_name == NULL) {
+    return;
+  }
   printf("Sink name: %s\n", info->default_sink_name);
   // get data about default sink
   pa_operation_unref(pa_context_get_sink_info_by_name(context, info->default_sink_name, pa_sink_info_callback, NULL));
@@ -144,14 +151,10 @@ int poll_func(struct pollfd *ufds, unsigned long nfds, int timeout, void *userda
   }
   memcpy(pfds, ufds, nfds*sizeof(struct pollfd));
 
-  // wait for devfd
-  while (devfd < 0) {
-    fprintf(stderr, "Attempting to open %s\n", dev);
+  // Try to (re)open the device without blocking the PulseAudio mainloop
+  if (devfd < 0) {
     devfd = open(dev, O_RDWR);
-    if (devfd == -1) {
-      fprintf(stderr, "Error: %s\n", strerror(errno));
-      sleep(1);
-    } else {
+    if (devfd >= 0) {
       printf("Device connected!\n");
       // When the device is connected, the kernel driver sets the LED to 50% brightness
       // We have to update the LED to represent the current volume
@@ -159,10 +162,16 @@ int poll_func(struct pollfd *ufds, unsigned long nfds, int timeout, void *userda
     }
   }
 
-  // add devfd
-  pfds[nfds].fd = devfd;
-  pfds[nfds].events = POLLIN;
-  pfds[nfds].revents = 0;
+  // add devfd (if the device is present), otherwise poll with 1s timeout to retry
+  int nfds_total = nfds;
+  if (devfd >= 0) {
+    pfds[nfds].fd = devfd;
+    pfds[nfds].events = POLLIN;
+    pfds[nfds].revents = 0;
+    nfds_total = nfds + 1;
+  } else if (timeout < 0 || timeout > 1000) {
+    timeout = 1000;
+  }
 
   // if the knob is depressed, then we need to timeout for the sake of detecting a long press
   if (knob_depressed && !knob_depressed_rotated && (long_press_command == NULL || long_press_command[0] != '\0')) {
@@ -174,7 +183,7 @@ int poll_func(struct pollfd *ufds, unsigned long nfds, int timeout, void *userda
     // fprintf(stderr, "timeout=%d\n", timeout);
   }
 
-  int ret = poll(pfds, nfds+1, timeout);
+  int ret = poll(pfds, nfds_total, timeout);
   if (ret < 0) {
     fprintf(stderr, "poll failed\n");
     exit(1);
@@ -197,12 +206,13 @@ int poll_func(struct pollfd *ufds, unsigned long nfds, int timeout, void *userda
     update_led();
   }
 
-  if (pfds[nfds].revents > 0) {
+  if (devfd >= 0 && pfds[nfds].revents > 0) {
     // fprintf(stderr, "fd: %d. events: %d. revents: %d.\n", pfds[nfds].fd, pfds[nfds].events, pfds[nfds].revents);
     struct input_event ev;
     int n = read(devfd, &ev, sizeof(ev));
     if (n != sizeof(ev)) {
       printf("Device disappeared!\n");
+      close(devfd);
       devfd = -1;
     } else {
       if (ev.type == EV_REL && ev.code == 7) {

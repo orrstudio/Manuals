@@ -1,52 +1,25 @@
+---
+name: omarchy-templates
+description: Восстановление шаблонов документов Omarchy (~/.templates) из бэкапа для контекстного меню файловых менеджеров.
+---
+
 # omarchy-templates
 
-Восстановление шаблонов Omarchy из бэкапа.
+Шаблоны для пункта «Создать новый документ» берутся из `XDG_TEMPLATES_DIR` (`~/.templates`, папка с точкой, не `Templates`). Бэкап:
 
-## 1. Шаблоны Omarchy (~/Templates / ~/.templates)
-
-###_SRC (бэкап со старого компьютера):_
 ```
-/home/orr/GitHub/Manuals/05 BackUps/omarchy/Templates/
+~/GitHub/Manuals/05 BackUPs/omarchy/Templates/
 ```
-Содержит: `File`, `File.md`, `File.sh`, `File.txt`, `OfficeExcel.ods`, `OfficeWord.odt`.
 
-### Назначение
-Эти файлы попадают в контекстное меню файловых менеджеров (Наутилус и др.) в пункте «Создать новый документ». Окружение находится их через `XDG_TEMPLATES_DIR`.
+Восстановление:
 
-### Шаги
+```bash
+mkdir -p ~/.templates
+cp -a ~/GitHub/Manuals/05\ BackUPs/omarchy/Templates/. ~/.templates/
+grep -q '^XDG_TEMPLATES_DIR' ~/.config/user-dirs.dirs || \
+  echo 'XDG_TEMPLATES_DIR="$HOME/.templates"' >> ~/.config/user-dirs.dirs
+xdg-user-dirs-update
+xdg-user-dir TEMPLATES   # должно быть /home/orr/.templates
+```
 
-1. Создать папку шаблонов (скрытую, с точкой):
-   ```bash
-   mkdir -p ~/.templates
-   ```
-
-2. Скопировать все файлы из бэкапа:
-   ```bash
-   cp -rv "/home/orr/GitHub/Manuals/05 BackUps/omarchy/Templates/." ~/.templates/
-   ```
-
-3. Прописать путь в XDG-конфиге:
-   ```bash
-   # в ~/.config/user-dirs.dirs
-   XDG_TEMPLATES_DIR="$HOME/.templates"
-   ```
-
-4. Применить:
-   ```bash
-   xdg-user-dirs-update
-   ```
-
-5. Проверить:
-   ```bash
-   xdg-user-dir TEMPLATES
-   # должно вывести: /home/orr/.templates
-   ```
-
-6. Если Наутилус не видит шаблоны — перезапустить его:
-   ```bash
-   nautilus -q && nautilus &
-   ```
-
-> Важно: папка должна называться именно `.templates` (скрытая, с точкой), а не `Templates`.
-
-
+Если Nautilus не видит шаблоны — перезапустить его: `nautilus -q && nautilus &`.
